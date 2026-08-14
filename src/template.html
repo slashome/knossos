@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__KNOSSOS_TITLE__</title>
+<style>
+  :root {
+    --bg: #f6f8f7;
+    --card: #ffffff;
+    --ink: #1a2420;
+    --muted: #5c6b64;
+    --faint: #8b988f;
+    --line: #dde4e0;
+    --accent: #0b7a67;
+    --accent-ink: #ffffff;
+    --accent-soft: #e2f0ec;
+    --badge: #8a5a00;
+    --badge-soft: #f6ecd9;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101614;
+      --card: #17201d;
+      --ink: #e5edea;
+      --muted: #94a39b;
+      --faint: #6b7a72;
+      --line: #27332d;
+      --accent: #45c2ab;
+      --accent-ink: #0d1512;
+      --accent-soft: #123c34;
+      --badge: #d9a441;
+      --badge-soft: #35290f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--ink); font-family: var(--sans);
+    margin: 0; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 44px 24px 72px; display: flex; flex-direction: column; gap: 28px; }
+
+  header h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px; text-wrap: balance; }
+  header p.sub { color: var(--muted); margin: 0; font-size: 0.95rem; }
+
+  .part-label {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--faint); margin: 0 0 10px;
+  }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
+  .switch button {
+    font: inherit; font-size: 0.82rem; padding: 7px 14px;
+    border: none; background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .switch button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  button:focus-visible, input:focus-visible, .links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #search {
+    flex: 1; min-width: 220px; font: inherit; font-size: 0.88rem;
+    padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--card); color: var(--ink);
+  }
+  #search::placeholder { color: var(--faint); }
+  .base-preview { width: 100%; font-family: var(--mono); font-size: 0.75rem; color: var(--faint); }
+
+  .ids {
+    margin-top: 12px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 16px 14px;
+    display: flex; flex-wrap: wrap; gap: 12px;
+  }
+  .ids[hidden] { display: none; }
+  .ids label { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; color: var(--muted); }
+  .ids input {
+    font-family: var(--mono); font-size: 0.85rem; width: 150px;
+    padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px;
+    background: var(--bg); color: var(--ink);
+  }
+
+  .groups { display: flex; flex-wrap: wrap; gap: 8px; }
+  .group-chip {
+    font: inherit; font-size: 0.85rem; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--card); color: var(--ink);
+  }
+  .group-chip .n {
+    font-family: var(--mono); font-size: 0.72rem;
+    background: var(--accent-soft); color: var(--ink);
+    padding: 0 7px; border-radius: 99px;
+  }
+  .group-chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .group-chip.on .n { background: color-mix(in srgb, var(--accent-ink) 20%, transparent); color: var(--accent-ink); }
+
+  .links { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .links .group-head {
+    padding: 8px 16px; font-size: 0.75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+    background: color-mix(in srgb, var(--line) 35%, var(--card));
+    border-top: 1px solid var(--line);
+  }
+  .links .group-head:first-child { border-top: none; }
+  .row {
+    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 4px 20px; align-items: baseline; padding: 10px 16px;
+    border-top: 1px solid var(--line);
+  }
+  .route { font-family: var(--mono); font-size: 0.84rem; overflow-x: auto; white-space: nowrap; }
+  .route a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; }
+  .route a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .route a::after { content: " ↗"; font-size: 0.7em; color: var(--accent); }
+  .param { color: var(--accent); font-style: italic; }
+  .param.filled { font-style: normal; background: var(--accent-soft); border-radius: 4px; padding: 0 3px; }
+  .label { font-size: 0.86rem; color: var(--muted); }
+  .badge {
+    display: inline-block; font-size: 0.66rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 1px 7px; border-radius: 99px; vertical-align: 1px; margin-left: 8px;
+    background: var(--badge-soft); color: var(--badge);
+  }
+  .empty { padding: 18px 16px; font-size: 0.86rem; color: var(--faint); }
+
+  footer { padding-top: 20px; border-top: 1px solid var(--line); font-size: 0.84rem; color: var(--muted); }
+  footer p { margin: 6px 0; }
+  footer code {
+    font-family: var(--mono); font-size: 0.9em;
+    background: var(--accent-soft); color: var(--ink);
+    padding: 1px 5px; border-radius: 4px;
+  }
+
+  @media (max-width: 620px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <p class="sub">Choisis un groupe, renseigne l’identifiant si besoin, clique. La liste est re-scannée à chaque rechargement.</p>
+  </header>
+
+  <div>
+    <p class="part-label">Application, environnement &amp; recherche</p>
+    <div class="controls">
+      <div class="switch" id="app-switch" role="group" aria-label="Application"></div>
+      <div class="switch" id="env-switch" role="group" aria-label="Environnement"></div>
+      <input id="search" type="search" placeholder="Filtrer par route ou libellé…" aria-label="Filtrer les pages" />
+      <div class="base-preview" id="base-preview"></div>
+    </div>
+    <div class="ids" id="ids"></div>
+  </div>
+
+  <div>
+    <p class="part-label">Groupes</p>
+    <div class="groups" id="groups"></div>
+  </div>
+
+  <div>
+    <p class="part-label">Pages</p>
+    <div class="links" id="links"></div>
+  </div>
+
+  <footer>
+    <p>Généré par <code>knossos</code> depuis le routing par fichiers de Nuxt — recharge la page pour re-scanner les dossiers <code>pages/</code>.</p>
+  </footer>
+</div>
+
+<script>
+  const DATA = "__KNOSSOS_DATA__"
+
+  let appIndex = 0
+  let envIndex = 0
+  let selected = 'all'
+  let query = ''
+  const values = {}
+  DATA.params.forEach((d) => { values[d.key] = d.default || '' })
+
+  const titleEl = document.getElementById('title')
+  const appSwitch = document.getElementById('app-switch')
+  const envSwitch = document.getElementById('env-switch')
+  const groupsEl = document.getElementById('groups')
+  const linksEl = document.getElementById('links')
+  const idsEl = document.getElementById('ids')
+  const preview = document.getElementById('base-preview')
+
+  titleEl.textContent = DATA.title
+  document.title = DATA.title
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  }
+
+  function app() { return DATA.apps[appIndex] }
+  function base() { return DATA.environments[envIndex].base + (app().basePath || '') }
+
+  function renderSwitch(el, items, current, onPick) {
+    el.hidden = items.length < 2
+    el.innerHTML = items.map((item, i) =>
+      '<button type="button"' + (i === current ? ' class="on"' : '') + ' data-i="' + i + '">' + esc(item) + '</button>'
+    ).join('')
+    el.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => onPick(Number(btn.dataset.i)))
+    })
+  }
+
+  function renderIds() {
+    idsEl.hidden = DATA.params.length === 0
+    idsEl.innerHTML = DATA.params.map((d) =>
+      '<label>' + esc(d.label)
+      + '<input type="text" data-key="' + esc(d.key) + '" value="' + esc(values[d.key])
+      + '" placeholder="—" spellcheck="false" /></label>'
+    ).join('')
+    idsEl.querySelectorAll('input').forEach((input) => {
+      input.addEventListener('input', () => {
+        values[input.dataset.key] = input.value.trim()
+        renderLinks()
+      })
+    })
+  }
+
+  function renderGroups() {
+    const total = app().groups.reduce((n, g) => n + g.pages.length, 0)
+    let html = chip('all', 'Tous', total)
+    app().groups.forEach((g) => { html += chip(g.key, g.name, g.pages.length) })
+    groupsEl.innerHTML = html
+    groupsEl.querySelectorAll('.group-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selected = btn.dataset.key
+        renderGroups(); renderLinks()
+      })
+    })
+  }
+
+  function chip(key, name, count) {
+    const on = selected === key ? ' on' : ''
+    return '<button type="button" class="group-chip' + on + '" data-key="' + esc(key) + '">'
+      + esc(name) + '<span class="n">' + count + '</span></button>'
+  }
+
+  function resolve(map, param) {
+    return values[(map || {})[param]] || ''
+  }
+
+  function routeHtml(path, map) {
+    return path === '/' ? '/' : path.split('/').map((seg) => {
+      if (!seg.startsWith(':')) return esc(seg)
+      const value = resolve(map, seg.slice(1).replace(/\*$/, ''))
+      return value
+        ? '<span class="param filled">' + esc(value) + '</span>'
+        : '<span class="param">' + esc(seg) + '</span>'
+    }).join('/')
+  }
+
+  function renderLinks() {
+    const shown = app().groups.filter((g) => selected === 'all' || g.key === selected)
+    let html = ''
+    shown.forEach((group) => {
+      const rows = group.pages.filter((page) =>
+        !query || (page.p + ' ' + page.l).toLowerCase().includes(query)
+      )
+      if (!rows.length) return
+      if (selected === 'all') html += '<div class="group-head">' + esc(group.name) + '</div>'
+      rows.forEach((page) => {
+        const missing = (page.p.match(/:([A-Za-z]+)/g) || []).some((m) => !resolve(group.map, m.slice(1)))
+        const inner = routeHtml(page.p, group.map)
+        const route = missing
+          ? inner
+          : '<a href="' + base() + (page.p === '/' ? '/' : page.p.replace(/:([A-Za-z]+)\*?/g, (_, k) => encodeURIComponent(resolve(group.map, k))))
+            + '" target="_blank" rel="noopener">' + inner + '</a>'
+        const badges = (page.badges || []).map((b) => '<span class="badge">' + esc(b) + '</span>').join('')
+        html += '<div class="row"><span class="route">' + route + '</span><span class="label">'
+          + esc(page.l) + badges + '</span></div>'
+      })
+    })
+    linksEl.innerHTML = html || '<div class="empty">Aucune page ne correspond au filtre.</div>'
+  }
+
+  function renderAll() {
+    renderSwitch(appSwitch, DATA.apps.map((a) => a.name), appIndex, (i) => {
+      appIndex = i; selected = 'all'; renderAll()
+    })
+    renderSwitch(envSwitch, DATA.environments.map((e) => e.name), envIndex, (i) => {
+      envIndex = i; renderAll()
+    })
+    preview.textContent = 'Base des liens : ' + base() + '/…'
+    renderGroups(); renderLinks()
+  }
+
+  document.getElementById('search').addEventListener('input', (e) => {
+    query = e.target.value.trim().toLowerCase()
+    renderLinks()
+  })
+
+  renderIds(); renderAll()
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{
+  "title": "Atlas Agora",
+  "environments": [
+    { "name": "Local", "base": "https://agora.local" },
+    { "name": "Production", "base": "https://agora-quotes.example.com" }
+  ],
+  "params": [
+    { "key": "philosopherId", "label": "ID philosophe", "default": "42" },
+    { "key": "quoteId", "label": "ID citation", "default": "" },
+    { "key": "schoolId", "label": "ID école de pensée", "default": "" },
+    { "key": "themeSlug", "label": "Slug thème", "default": "" }
+  ],
+  "apps": [
+    {
+      "name": "Site",
+      "framework": "nuxt",
+      "pagesDir": "site/app/pages",
+      "basePath": "",
+      "groups": {
+        "_root": { "name": "Racine" },
+        "philosophers": { "name": "Philosophes", "params": { "id": "philosopherId" } },
+        "quotes": { "name": "Citations", "params": { "id": "quoteId" } },
+        "schools": { "name": "Écoles de pensée", "params": { "id": "schoolId" } },
+        "themes": { "name": "Thèmes", "params": { "slug": "themeSlug" } }
+      },
+      "labels": {
+        "/": "Accueil",
+        "/about": "À propos",
+        "/philosophers": "Liste des philosophes",
+        "/philosophers/create": "Création d’un philosophe",
+        "/philosophers/:id": "Détail d’un philosophe",
+        "/philosophers/:id/edit": "Édition",
+        "/philosophers/:id/quotes": "Citations du philosophe",
+        "/quotes": "Liste des citations",
+        "/quotes/random": "Citation aléatoire",
+        "/quotes/:id": "Détail d’une citation",
+        "/schools": "Liste des écoles de pensée",
+        "/schools/:id": "Détail d’une école",
+        "/themes/:slug": "Citations par thème"
+      }
+    },
+    {
+      "name": "Back-office",
+      "framework": "manifest",
+      "manifest": "back-office/knossos.routes.json",
+      "basePath": "/admin",
+      "groups": {
+        "moderation": { "name": "Modération", "params": { "id": "quoteId" } },
+        "imports": { "name": "Imports" }
+      },
+      "labels": {
+        "/moderation/quotes": "File de modération",
+        "/moderation/quotes/:id": "Modération d’une citation",
+        "/imports/corpus": "Import d’un corpus"
+      }
+    }
+  ]
+}

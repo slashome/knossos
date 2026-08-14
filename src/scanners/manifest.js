@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-function normalize(path) {
+export function normalize(path) {
   return path
     .replace(/\[\.\.\.(\w+)\]/g, ':$1*')
     .replace(/\[(\w+)\]/g, ':$1')

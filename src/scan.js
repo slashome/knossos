@@ -1,5 +1,6 @@
 import { scanPages as scanNuxt } from './scanners/nuxt.js'
 import { scanPages as scanManifest } from './scanners/manifest.js'
+import { scanPages as scanModule } from './scanners/module.js'
 
 // One scanner per framework. A scanner receives (app, rootDir) and returns
 // [{ route, groupKey|null, label?, badges }]; everything else (grouping,
@@ -7,6 +8,7 @@ import { scanPages as scanManifest } from './scanners/manifest.js'
 const SCANNERS = {
   nuxt: scanNuxt,
   manifest: scanManifest,
+  module: scanModule,
 }
 
 function defaultLabel(route) {

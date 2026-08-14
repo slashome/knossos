@@ -73,17 +73,21 @@ See [`example/knossos.config.json`](example/knossos.config.json) for a full real
 Route discovery is scanner-based (`src/scanners/`), one scanner per `framework` value:
 
 - **`nuxt`** (default) — file-based routing: every `.vue` under `pagesDir` is a page.
-- **`manifest`** — framework-agnostic: the app emits a JSON manifest of its routes and
-  knossos reads it (`"manifest": "path/to/knossos.routes.json"`). Use it for apps whose
-  routes are declared in code, or for any framework knossos doesn't know yet:
+- **`module`** — code-declared routes: the app exports an array of route objects and the
+  config maps its fields; knossos extracts them itself (through `npx tsx` for TypeScript
+  modules), so the app needs no script and no manifest:
 
   ```json
-  { "routes": [{ "route": "/[slug]/presentation", "group": "organization", "label": "Présentation" }] }
+  { "framework": "module", "module": "src/router/index.ts", "export": "allRoutes",
+    "fields": { "route": "paths.fr", "label": "name", "groupBy": "file" } }
   ```
 
-  Only `route` is required (`:param` and `[param]` both work); `label` is a default that
-  config `labels` override. See [`example/generate-manifest.ts`](example/generate-manifest.ts)
-  for a generator to drop into the app.
+  `fields.route` names the path field (`:param` and `[param]` both work), `fields.label`
+  a default label (config `labels` override), and `fields.groupBy` a field whose first
+  path segment becomes the group.
+- **`manifest`** — last-resort escape hatch for anything else: the app emits a JSON
+  manifest (`{ "routes": [{ "route": "/quotes/[id]", "group": "quotes" }] }`) by whatever
+  means, and knossos reads it via `"manifest": "path/to/knossos.routes.json"`.
 
 The scanner interface — `(app, rootDir) => [{ route, groupKey, label?, badges }]` — is the
 extension point for other frameworks.

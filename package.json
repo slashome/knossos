@@ -1,6 +1,6 @@
 {
   "name": "knossos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The city of the labyrinth — a live, hierarchical map of your frontend pages with clickable links.",
   "keywords": [
     "nuxt",
@@ -8,6 +8,7 @@
     "pages",
     "sitemap",
     "atlas",
+    "i18n",
     "cli"
   ],
   "license": "MIT",
@@ -16,13 +17,21 @@
     "type": "git",
     "url": "git+https://github.com/slashome/knossos.git"
   },
+  "homepage": "https://github.com/slashome/knossos#readme",
+  "bugs": {
+    "url": "https://github.com/slashome/knossos/issues"
+  },
   "type": "module",
   "bin": {
     "knossos": "bin/knossos.js"
   },
+  "scripts": {
+    "test": "node --test 'test/*.test.js'"
+  },
   "files": [
     "bin",
-    "src"
+    "src",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=18"

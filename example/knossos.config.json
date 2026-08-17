@@ -3,18 +3,34 @@
   "environments": [
     {
       "name": "Local",
-      "base": "https://agora.local"
+      "base": "https://agora.local",
+      "params": {
+        "philosopherId": "1",
+        "quoteId": "1"
+      }
     },
     {
       "name": "Production",
-      "base": "https://agora-quotes.example.com"
+      "base": "https://agora-quotes.example.com",
+      "params": {
+        "philosopherId": "42",
+        "quoteId": "108"
+      }
+    },
+    {
+      "name": "Preprod",
+      "base": "https://preprod.agora-quotes.example.com",
+      "extends": "Production",
+      "params": {
+        "philosopherId": "7"
+      }
     }
   ],
   "params": [
     {
       "key": "philosopherId",
       "label": "ID philosophe",
-      "default": "42"
+      "default": ""
     },
     {
       "key": "quoteId",
@@ -68,19 +84,7 @@
         }
       },
       "labels": {
-        "/": "Accueil",
-        "/about": "À propos",
-        "/philosophers": "Liste des philosophes",
-        "/philosophers/create": "Création d’un philosophe",
-        "/philosophers/:id": "Détail d’un philosophe",
-        "/philosophers/:id/edit": "Édition",
-        "/philosophers/:id/quotes": "Citations du philosophe",
-        "/quotes": "Liste des citations",
-        "/quotes/random": "Citation aléatoire",
-        "/quotes/:id": "Détail d’une citation",
-        "/schools": "Liste des écoles de pensée",
-        "/schools/:id": "Détail d’une école",
-        "/themes/:slug": "Citations par thème"
+        "/quotes/random": "Citation aléatoire"
       }
     },
     {
@@ -104,11 +108,6 @@
         "imports": {
           "name": "Imports"
         }
-      },
-      "labels": {
-        "/moderation/quotes": "File de modération",
-        "/moderation/quotes/:id": "Modération d’une citation",
-        "/imports/corpus": "Import d’un corpus"
       }
     }
   ]

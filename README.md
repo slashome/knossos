@@ -29,15 +29,38 @@ knossos --help
 ```jsonc
 {
   "title": "Atlas Agora",
+  // Language of knossos' own interface: "fr" (default) or "en". A switcher in the
+  // page lets the reader change it; this only sets the one it opens on.
+  "uiLanguage": "fr",
   // Link bases; a switcher shows up when there is more than one.
+  // "params" holds this environment's identifier defaults; "extends" inherits
+  // them from another environment and only overrides what it redeclares.
   "environments": [
-    { "name": "Local", "base": "https://agora.local" },
-    { "name": "Production", "base": "https://agora-quotes.example.com" }
+    { "name": "Local", "base": "https://agora.local", "params": { "philosopherId": "1" } },
+    {
+      "name": "Production",
+      "base": "https://agora-quotes.example.com",
+      "params": { "philosopherId": "42" }
+    },
+    {
+      "name": "Preprod",
+      "base": "https://preprod.agora-quotes.example.com",
+      "extends": "Production",
+      "params": { "philosopherId": "7" }
+    }
   ],
-  // Shared identifier inputs, shown in the global filter bar.
+  // Shared identifier inputs, shown in the global filter bar. "default" is the
+  // fallback used by any environment that does not set the param itself.
   "params": [
-    { "key": "philosopherId", "label": "ID philosophe", "default": "42" }
+    { "key": "philosopherId", "label": "ID philosophe", "default": "" }
   ],
+  // Locales of the mapped routes. Optional: omit for a single-locale app.
+  // Routes are grouped, labelled and sorted by the default language.
+  "languages": [
+    { "code": "fr", "label": "Français" },
+    { "code": "en", "label": "English" }
+  ],
+  "defaultLanguage": "fr",
   "apps": [
     {
       "name": "Site",
@@ -53,9 +76,10 @@ knossos --help
           "params": { "id": "philosopherId" }
         }
       },
-      // Optional human labels, keyed by route.
+      // Fallback labels for pages that declare none, keyed by route. Prefer
+      // `definePageMeta({ title })` in the page itself — the code wins over this.
       "labels": {
-        "/philosophers": "Liste des philosophes"
+        "/quotes/random": "Citation aléatoire"
       }
     }
   ]
@@ -64,9 +88,32 @@ knossos --help
 
 Everything except `apps[].name`, `environments` and the scanner-specific fields (`pagesDir` for nuxt) is optional: groups
 default to the first route segment, labels to the last one. Declare several apps to get an
-app switcher. Pages declaring `definePageMeta({ layout: '…' })` get a layout badge.
+app switcher.
 
-See [`example/knossos.config.json`](example/knossos.config.json) for a full real-world config.
+Translated routes are supported through `{lang}`: `"basePath": "/{lang}"` switches the link
+prefix, and `"fields": { "route": "paths.{lang}" }` reads one path per declared language, so
+the same page shows as `/fr/avis-certifies` or `/en/certified-reviews` depending on the
+switcher.
+
+Page metadata is read from the code: `definePageMeta({ layout: '…' })` gives a layout badge,
+`definePageMeta({ title: '…' })` gives the page's label. That title wins over the config, so
+`labels` is only there for pages that declare none — and knossos warns about config labels
+that match no route or that the code already supersedes.
+
+Identifier values are resolved per environment, weakest layer first: the shared
+`params[].default`, then the chain of environments named by `extends`, then the
+environment's own `params`. Each environment keeps its own set of inputs in the page, so
+switching environment restores its identifiers — including the ones you typed.
+
+See [`example/`](example/) for a full config together with the demo app it describes. It runs
+as is, no install needed:
+
+```sh
+cd example && node ../bin/knossos.js
+```
+
+Its `Site` app exercises the `nuxt` scanner (13 pages, three of them badged from
+`definePageMeta`), its `Back-office` app the `module` one.
 
 ## Frameworks
 
@@ -91,6 +138,12 @@ Route discovery is scanner-based (`src/scanners/`), one scanner per `framework` 
 
 The scanner interface — `(app, rootDir) => [{ route, groupKey, label?, badges }]` — is the
 extension point for other frameworks.
+
+## Documentation
+
+This README is the tour; [`doc/`](doc/) is the reference — [CLI](doc/cli.md),
+[configuration](doc/configuration.md), [scanners](doc/scanners.md) and a walkthrough of the
+[example app](doc/example.md).
 
 ## Why not Nuxt DevTools?
 

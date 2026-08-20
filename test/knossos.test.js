@@ -70,6 +70,19 @@ test('render escapes < so data cannot break out of the script', async () => {
   assert.equal(html.match(/<\/script>/g).length, 1)
 })
 
+test('the favicon travels inside the page as a data URI', async () => {
+  const data = await scanned(
+    { 'routes.json': { routes: [{ route: '/x' }] } },
+    { app: { framework: 'manifest', manifest: 'routes.json' } },
+  )
+  const html = await render({ ...data, mode: 'build' })
+  const href = html.match(/<link rel="icon" href="([^"]+)"/)[1]
+  assert.match(href, /^data:image\/svg\+xml,/)
+  // The escaped characters are what would end the attribute or split the URI.
+  assert.ok(!/["#%<>]/.test(href.slice('data:image/svg+xml,'.length).replace(/%[0-9A-F]{2}/g, '')))
+  assert.match(decodeURIComponent(href), /^data:image\/svg\+xml,<svg /)
+})
+
 test('the code label wins over the config label', async () => {
   const data = await scanned(
     {

@@ -16,7 +16,9 @@
   claimed by two pages, and missing translations are reported once per run.
 - **Dark theme by default**, light on demand, remembered in `localStorage`.
 - **Mode tag** — the page states whether it is served live or a frozen `build` snapshot.
-- **Tests** — `npm test`, 16 cases on `node --test`, no dependencies.
+- **Favicon** — a labyrinth mark, inlined in the page as a data URI so the report stays
+  one standalone file.
+- **Tests** — `npm test`, 17 cases on `node --test`, no dependencies.
 - **`doc/`** — CLI, configuration, scanners and a walkthrough of the runnable `example/`.
 
 ### Fixed

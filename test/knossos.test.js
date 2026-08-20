@@ -190,6 +190,82 @@ test('derived labels follow the interface language', async () => {
   assert.equal(en.apps[0].groups[0].name, 'Root')
 })
 
+const PARAMS = [
+  { key: 'userId', label: 'User' },
+  { key: 'formTemplateId', label: 'Template' },
+  { key: 'region', label: 'Region' },
+]
+
+// The group's map is what the page uses to fill `:param`, so asserting on it is
+// asserting on whether the link is clickable.
+const mapOf = (data, key) => data.apps[0].groups.find((g) => g.key === key).map
+
+test('a route param is filled by the identifier its group is named after', async () => {
+  const data = await scanned(
+    { 'routes.json': { routes: [{ route: '/users/:id' }, { route: '/form-templates/:id' }] } },
+    { params: PARAMS, app: { framework: 'manifest', manifest: 'routes.json' } },
+  )
+  // users → user + Id, form-templates → formTemplate + Id: singular, camel-cased.
+  assert.deepEqual(mapOf(data, 'users'), { id: 'userId' })
+  assert.deepEqual(mapOf(data, 'form-templates'), { id: 'formTemplateId' })
+  assert.deepEqual(data.apps[0].unmappedParams, [])
+})
+
+test('a segment named like a declared identifier fills itself', async () => {
+  const data = await scanned(
+    { 'routes.json': { routes: [{ route: '/rankings/:region' }] } },
+    { params: PARAMS, app: { framework: 'manifest', manifest: 'routes.json' } },
+  )
+  assert.deepEqual(mapOf(data, 'rankings'), { region: 'region' })
+})
+
+test('an explicit mapping wins over the inferred one', async () => {
+  const data = await scanned(
+    { 'routes.json': { routes: [{ route: '/users/:id' }] } },
+    {
+      params: PARAMS,
+      app: {
+        framework: 'manifest',
+        manifest: 'routes.json',
+        groups: { users: { params: { id: 'formTemplateId' } } },
+      },
+    },
+  )
+  assert.deepEqual(mapOf(data, 'users'), { id: 'formTemplateId' })
+})
+
+test('a param no identifier fills is reported once per group', async () => {
+  const data = await scanned(
+    {
+      'routes.json': {
+        routes: [
+          { route: '/admin/reports/:id/edit' },
+          { route: '/admin/templates/:id/edit' },
+          { route: '/print/:reportId' },
+        ],
+      },
+    },
+    { params: PARAMS, app: { framework: 'manifest', manifest: 'routes.json' } },
+  )
+  // Two routes share the unfillable `:id`, and that is one problem, not two.
+  assert.deepEqual(data.apps[0].unmappedParams, [
+    { group: 'admin', param: 'id', route: '/admin/reports/:id/edit', routes: 2 },
+    { group: 'print', param: 'reportId', route: '/print/:reportId', routes: 1 },
+  ])
+  assert.deepEqual(mapOf(data, 'admin'), {})
+})
+
+test('a guess is only accepted when the identifier is declared', async () => {
+  const data = await scanned(
+    { 'routes.json': { routes: [{ route: '/quotes/:id' }] } },
+    { params: PARAMS, app: { framework: 'manifest', manifest: 'routes.json' } },
+  )
+  // `quoteId` would be the guess, but nothing declares it: better an honest
+  // warning than a link built on an identifier that does not exist.
+  assert.deepEqual(mapOf(data, 'quotes'), {})
+  assert.equal(data.apps[0].unmappedParams.length, 1)
+})
+
 test('environment identifiers layer defaults, extends and own values', async () => {
   const data = await scanned(
     { 'routes.json': { routes: [{ route: '/' }] } },

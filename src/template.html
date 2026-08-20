@@ -402,11 +402,11 @@
       if (selected === 'all') html += '<div class="group-head">' + esc(groupName(group)) + '</div>'
       rows.forEach((page) => {
         const path = pathOf(page)
-        const missing = (path.match(/:([A-Za-z]+)/g) || []).some((m) => !resolve(group.map, m.slice(1)))
+        const missing = (path.match(/:([A-Za-z0-9_]+)/g) || []).some((m) => !resolve(group.map, m.slice(1)))
         const inner = routeHtml(path, group.map)
         const route = missing
           ? inner
-          : '<a href="' + base() + (path === '/' ? '/' : path.replace(/:([A-Za-z]+)\*?/g, (_, k) => encodeURIComponent(resolve(group.map, k))))
+          : '<a href="' + base() + (path === '/' ? '/' : path.replace(/:([A-Za-z0-9_]+)\*?/g, (_, k) => encodeURIComponent(resolve(group.map, k))))
             + '" target="_blank" rel="noopener">' + inner + '</a>'
         const badges = (page.badges || []).map((b) => '<span class="badge">' + esc(b) + '</span>').join('')
         html += '<div class="row"><span class="route">' + route + '</span><span class="label">'

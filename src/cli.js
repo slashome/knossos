@@ -87,6 +87,13 @@ function warnStaleLabels(data) {
     for (const route of app.duplicateRoutes ?? []) {
       console.warn(`knossos: app "${app.name}": "${route}" is declared by more than one page`)
     }
+    for (const { group, param, route, routes } of app.unmappedParams ?? []) {
+      const also = routes > 1 ? `, ${routes} routes` : ''
+      console.warn(
+        `knossos: app "${app.name}": nothing fills ":${param}" in group "${group}"` +
+          ` (e.g. "${route}"${also}) — add groups.${group}.params`,
+      )
+    }
     for (const { route, language, key } of app.missingTranslations ?? []) {
       console.warn(
         key

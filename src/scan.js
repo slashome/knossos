@@ -30,6 +30,29 @@ function dynamicCount(route) {
   return (route.match(/:/g) || []).length
 }
 
+// Kept in step with the pattern the template uses to substitute values: a param
+// name is alphanumeric, and a catch-all's trailing `*` is not part of the name.
+function routeParams(route) {
+  return (route.match(/:[A-Za-z0-9_]+/g) ?? []).map((match) => match.slice(1))
+}
+
+// A route names what it needs (`:id`); the config declares what the reader types
+// (`userId`). The group's `params` bridges the two, and writing it by hand is
+// boilerplate whenever the group is named after its entity — so the bridge is
+// inferred: the group key, singularised and camel-cased, plus the segment name.
+// `users` + `:id` → `userId`. A segment already named like a declared identifier
+// resolves to itself, which covers `:region` and `:resultId`. Only names that
+// are actually declared are accepted, so a wrong guess resolves to nothing and
+// gets reported rather than pointing at an identifier that does not exist.
+function inferParamKey(groupKey, param, declared) {
+  const entity = (groupKey.endsWith('s') ? groupKey.slice(0, -1) : groupKey)
+    .replace(/-([a-z])/g, (_, c) => c.toUpperCase())
+  const guess = entity + param.charAt(0).toUpperCase() + param.slice(1)
+  if (declared.has(guess)) return guess
+  if (declared.has(param)) return param
+  return null
+}
+
 export async function scanApp(app, rootDir, context = {}) {
   const framework = app.framework ?? 'nuxt'
   const scanner = SCANNERS[framework]
@@ -106,6 +129,32 @@ export async function scanApp(app, rootDir, context = {}) {
     )
   }
 
+  // An explicit mapping always wins; inference only fills the gaps. What still
+  // resolves to nothing would render as a dead link, so it is reported once per
+  // group and param rather than per route — one missing `:id` in a group of ten
+  // routes is one problem, not ten.
+  const declaredParams = new Set(context.paramKeys ?? [])
+  const unmapped = new Map()
+  for (const group of groups.values()) {
+    const resolved = { ...group.map }
+    for (const page of group.pages) {
+      for (const param of routeParams(page.p)) {
+        if (resolved[param]) continue
+        const inferred = inferParamKey(group.key, param, declaredParams)
+        if (inferred) {
+          resolved[param] = inferred
+          continue
+        }
+        const id = `${group.key}:${param}`
+        const seen = unmapped.get(id)
+        if (seen) seen.routes++
+        else unmapped.set(id, { group: group.key, param, route: page.p, routes: 1 })
+      }
+    }
+    group.map = resolved
+  }
+  const unmappedParams = [...unmapped.values()]
+
   const sorted = [...groups.values()].sort((a, b) => {
     if (a.key === '_root') return -1
     if (b.key === '_root') return 1
@@ -138,6 +187,7 @@ export async function scanApp(app, rootDir, context = {}) {
     staleLabels,
     missingTranslations,
     duplicateRoutes,
+    unmappedParams,
   }
 }
 
@@ -146,6 +196,8 @@ export async function scan(config) {
     languages: config.languages,
     defaultLanguage: config.defaultLanguage,
     uiLanguage: config.uiLanguage,
+    // Inference only accepts identifiers the config actually declares.
+    paramKeys: (config.params ?? []).map((param) => param.key),
   }
   return {
     title: config.title,

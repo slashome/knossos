@@ -18,10 +18,14 @@
 - **Mode tag** — the page states whether it is served live or a frozen `build` snapshot.
 - **Favicon** — a labyrinth mark, inlined in the page as a data URI so the report stays
   one standalone file.
+- **Inferred identifier mapping** — a group named after its entity fills its route params
+  by itself (`users` + `:id` → `userId`), and a segment named like a declared identifier
+  fills itself (`:region`). `groups[].params` is now only for what carries no clue, and a
+  param nothing fills is reported instead of rendering a dead link.
 - **`serve --frozen`** — serves the start-up scan and stops re-scanning: reloads are
   identical, the scanners run once instead of per request, and the printed diagnostics
   describe exactly the map being served. The footer tag names the mode.
-- **Tests** — `npm test`, 19 cases on `node --test`, no dependencies.
+- **Tests** — `npm test`, 24 cases on `node --test`, no dependencies.
 - **`doc/`** — CLI, configuration, scanners and a walkthrough of the runnable `example/`.
 
 ### Fixed
@@ -32,6 +36,8 @@
   invalid port was silently accepted.
 - A busy port printed a stack trace instead of a one-line message.
 - A `labelKey` containing regex metacharacters was not matched literally.
+- A route param containing a digit or an underscore (`:id_2`) was truncated when the link
+  was built, so it silently produced a wrong URL.
 - `npx` missing or timing out was reported as a failure of the scanned module.
 - Malformed `labels`, `groups`, `fields` or `params` failed deep inside a scanner rather
   than at config load.

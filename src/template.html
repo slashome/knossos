@@ -4,8 +4,25 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>__KNOSSOS_TITLE__</title>
+<link rel="icon" href="__KNOSSOS_FAVICON__" type="image/svg+xml" />
 <style>
+  /* Dark is the default; light is opt-in through the theme button. */
   :root {
+    --bg: #101614;
+    --card: #17201d;
+    --ink: #e5edea;
+    --muted: #94a39b;
+    --faint: #6b7a72;
+    --line: #27332d;
+    --accent: #45c2ab;
+    --accent-ink: #0d1512;
+    --accent-soft: #123c34;
+    --badge: #d9a441;
+    --badge-soft: #35290f;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  :root[data-theme="light"] {
     --bg: #f6f8f7;
     --card: #ffffff;
     --ink: #1a2420;
@@ -17,23 +34,6 @@
     --accent-soft: #e2f0ec;
     --badge: #8a5a00;
     --badge-soft: #f6ecd9;
-    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #101614;
-      --card: #17201d;
-      --ink: #e5edea;
-      --muted: #94a39b;
-      --faint: #6b7a72;
-      --line: #27332d;
-      --accent: #45c2ab;
-      --accent-ink: #0d1512;
-      --accent-soft: #123c34;
-      --badge: #d9a441;
-      --badge-soft: #35290f;
-    }
   }
   * { box-sizing: border-box; }
   body {
@@ -42,22 +42,48 @@
   }
   .wrap { max-width: 860px; margin: 0 auto; padding: 44px 24px 72px; display: flex; flex-direction: column; gap: 28px; }
 
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
   header h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px; text-wrap: balance; }
   header p.sub { color: var(--muted); margin: 0; font-size: 0.95rem; }
+
+  .toolbar { display: flex; align-items: center; gap: 8px; flex: none; }
+  .toolbar button {
+    font: inherit; font-size: 0.9rem; color: var(--ink); line-height: 1;
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    width: 34px; height: 34px; cursor: pointer;
+  }
+  .toolbar button:hover { border-color: var(--accent); }
+  @media (max-width: 620px) { header { flex-direction: column; } }
+
+  /* One select component, used for every choice the reader makes. The chevron is
+     drawn by the wrapper so the control keeps the native menu behaviour. */
+  .field { display: inline-flex; flex-direction: column; gap: 4px; }
+  .field > span {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--faint);
+  }
+  .select { position: relative; display: inline-flex; }
+  .select::after {
+    content: ""; position: absolute; right: 11px; top: 50%; pointer-events: none;
+    width: 7px; height: 7px; margin-top: -5px; border: solid var(--muted);
+    border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+  }
+  .select select {
+    font: inherit; font-size: 0.85rem; color: var(--ink); line-height: 1.2;
+    appearance: none; cursor: pointer; width: 100%;
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 30px 7px 11px;
+  }
+  .select select:hover { border-color: var(--accent); }
+  .select:has(select:hover)::after { border-color: var(--accent); }
 
   .part-label {
     font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 0.1em; color: var(--faint); margin: 0 0 10px;
   }
 
-  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
-  .switch button {
-    font: inherit; font-size: 0.82rem; padding: 7px 14px;
-    border: none; background: transparent; color: var(--muted); cursor: pointer;
-  }
-  .switch button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  button:focus-visible, input:focus-visible, .links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  button:focus-visible, input:focus-visible, select:focus-visible, .links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #search {
     flex: 1; min-width: 220px; font: inherit; font-size: 0.88rem;
     padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
@@ -124,6 +150,13 @@
 
   footer { padding-top: 20px; border-top: 1px solid var(--line); font-size: 0.84rem; color: var(--muted); }
   footer p { margin: 6px 0; }
+  .mode-tag {
+    display: inline-block; font-family: var(--mono);
+    font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em;
+    padding: 1px 7px; border-radius: 4px; margin-right: 7px; vertical-align: 1px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .mode-tag.build { background: var(--badge-soft); color: var(--badge); }
   footer code {
     font-family: var(--mono); font-size: 0.9em;
     background: var(--accent-soft); color: var(--ink);
@@ -136,33 +169,45 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="title"></h1>
-    <p class="sub">Choisis un groupe, renseigne l’identifiant si besoin, clique. La liste est re-scannée à chaque rechargement.</p>
+    <div>
+      <h1 id="title"></h1>
+      <p class="sub" id="subtitle"></p>
+    </div>
+    <div class="toolbar">
+      <span class="select"><select id="lang"></select></span>
+      <button type="button" id="theme"></button>
+    </div>
   </header>
 
   <div>
-    <p class="part-label">Application, environnement &amp; recherche</p>
+    <p class="part-label" id="controls-label"></p>
     <div class="controls">
-      <div class="switch" id="app-switch" role="group" aria-label="Application"></div>
-      <div class="switch" id="env-switch" role="group" aria-label="Environnement"></div>
-      <input id="search" type="search" placeholder="Filtrer par route ou libellé…" aria-label="Filtrer les pages" />
+      <label class="field" id="app-field">
+        <span id="app-label"></span>
+        <span class="select"><select id="app-select"></select></span>
+      </label>
+      <label class="field" id="env-field">
+        <span id="env-label"></span>
+        <span class="select"><select id="env-select"></select></span>
+      </label>
+      <input id="search" type="search" />
       <div class="base-preview" id="base-preview"></div>
     </div>
     <div class="ids" id="ids"></div>
   </div>
 
   <div>
-    <p class="part-label">Groupes</p>
+    <p class="part-label" id="groups-label"></p>
     <div class="groups" id="groups"></div>
   </div>
 
   <div>
-    <p class="part-label">Pages</p>
+    <p class="part-label" id="pages-label"></p>
     <div class="links" id="links"></div>
   </div>
 
   <footer>
-    <p>Généré par <code>knossos</code> depuis le routing par fichiers de Nuxt — recharge la page pour re-scanner les dossiers <code>pages/</code>.</p>
+    <p><span class="mode-tag" id="mode-tag"></span><span id="mode-note"></span></p>
   </footer>
 </div>
 
@@ -173,12 +218,30 @@
   let envIndex = 0
   let selected = 'all'
   let query = ''
-  const values = {}
-  DATA.params.forEach((d) => { values[d.key] = d.default || '' })
+  // One language control for the whole page. It offers the locales of the mapped
+  // routes when the config declares them, and knossos' own otherwise; picking one
+  // switches the routes, their labels and the interface together.
+  const CONTENT_LANGS = DATA.languages || []
+  const LANG_OPTIONS = CONTENT_LANGS.length
+    ? CONTENT_LANGS.map((l) => ({ code: l.code, label: l.label }))
+    : Object.keys(DATA.ui).map((code) => ({ code, label: DATA.ui[code].label }))
+  let langCode = (CONTENT_LANGS.length ? DATA.defaultLanguage : DATA.uiLanguage) || LANG_OPTIONS[0].code
+  // knossos translates its chrome into a few languages only: a content language
+  // it does not know falls back to the configured one.
+  function t() { return DATA.ui[langCode] || DATA.ui[DATA.uiLanguage] }
+  function uiCode() { return DATA.ui[langCode] ? langCode : DATA.uiLanguage }
+  // One set of identifiers per environment, seeded with its resolved defaults:
+  // switching environment brings back that environment's ids, edits included.
+  const values = DATA.environments.map((e) => Object.assign({}, e.params))
 
   const titleEl = document.getElementById('title')
-  const appSwitch = document.getElementById('app-switch')
-  const envSwitch = document.getElementById('env-switch')
+  const appField = document.getElementById('app-field')
+  const appSelect = document.getElementById('app-select')
+  const envField = document.getElementById('env-field')
+  const envSelect = document.getElementById('env-select')
+  const searchEl = document.getElementById('search')
+  const langEl = document.getElementById('lang')
+  const themeEl = document.getElementById('theme')
   const groupsEl = document.getElementById('groups')
   const linksEl = document.getElementById('links')
   const idsEl = document.getElementById('ids')
@@ -187,33 +250,108 @@
   titleEl.textContent = DATA.title
   document.title = DATA.title
 
+  // serve re-scans on every request; build freezes the map into the file.
+  const isBuild = DATA.mode === 'build'
+  const modeTag = document.getElementById('mode-tag')
+  if (isBuild) modeTag.classList.add('build')
+
+  // Dark unless the reader opted into light, remembered across visits and files.
+  let theme = 'dark'
+  try { theme = localStorage.getItem('knossos-theme') || 'dark' } catch { /* storage blocked */ }
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', theme)
+    themeEl.textContent = theme === 'dark' ? '☀' : '☾'
+    themeEl.setAttribute('aria-label', theme === 'dark' ? t().toLight : t().toDark)
+    themeEl.title = themeEl.getAttribute('aria-label')
+  }
+  themeEl.addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark'
+    try { localStorage.setItem('knossos-theme', theme) } catch { /* storage blocked */ }
+    applyTheme()
+  })
+
+  langEl.innerHTML = LANG_OPTIONS.map((l) =>
+    '<option value="' + esc(l.code) + '">' + esc(l.label) + '</option>'
+  ).join('')
+  langEl.addEventListener('change', () => {
+    langCode = langEl.value
+    renderAll()
+  })
+
+  // Every string the interface owns, re-applied on each language switch.
+  function renderChrome() {
+    const s = t()
+    document.documentElement.lang = uiCode()
+    langEl.value = langCode
+    langEl.setAttribute('aria-label', s.langAria)
+    applyTheme()
+    document.getElementById('subtitle').textContent = s.subtitle
+    document.getElementById('controls-label').textContent = s.controls
+    document.getElementById('groups-label').textContent = s.groups
+    document.getElementById('pages-label').textContent = s.pages
+    document.getElementById('app-label').textContent = s.appAria
+    document.getElementById('env-label').textContent = s.envAria
+    searchEl.placeholder = s.searchPlaceholder
+    searchEl.setAttribute('aria-label', s.searchAria)
+    modeTag.textContent = s.mode + (isBuild ? 'BUILD' : 'SERVE')
+    document.getElementById('mode-note').innerHTML = isBuild ? s.buildNote : s.serveNote
+  }
+
+  // Mirrors defaultLabel/defaultGroupName in src/scan.js: labels knossos derives
+  // itself are interface text, so they follow the interface language.
+  function labelOf(page) {
+    const code = lang()
+    if (code && page.i18nLabels && page.i18nLabels[code]) return page.i18nLabels[code]
+    if (!page.auto) return page.l
+    const path = pathOf(page)
+    if (path === '/') return t().home
+    const last = path.split('/').filter(Boolean).pop() || ''
+    return last.startsWith(':') ? t().detail : last.replace(/-/g, ' ')
+  }
+
+  function groupName(group) {
+    if (!group.auto) return group.name
+    return group.key === '_root'
+      ? t().root
+      : group.key.charAt(0).toUpperCase() + group.key.slice(1).replace(/-/g, ' ')
+  }
+
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
   }
 
   function app() { return DATA.apps[appIndex] }
-  function base() { return DATA.environments[envIndex].base + (app().basePath || '') }
+  // Only meaningful when the config declares route locales.
+  function lang() { return CONTENT_LANGS.length ? langCode : null }
+  // `{lang}` in basePath follows the selected language, e.g. "/{lang}" → "/fr".
+  function basePath() { return (app().basePath || '').replace(/\{lang\}/g, lang() || '') }
+  function base() { return DATA.environments[envIndex].base + basePath() }
+  function ids() { return values[envIndex] || {} }
+  // Pages without a localized path keep the default-language one.
+  function pathOf(page) {
+    const code = lang()
+    return (code && page.i18n && page.i18n[code]) || page.p
+  }
 
-  function renderSwitch(el, items, current, onPick) {
-    el.hidden = items.length < 2
-    el.innerHTML = items.map((item, i) =>
-      '<button type="button"' + (i === current ? ' class="on"' : '') + ' data-i="' + i + '">' + esc(item) + '</button>'
+  // A choice with a single option is not a choice: the field stays out of the way.
+  function fillSelect(field, select, items, current) {
+    field.hidden = items.length < 2
+    select.innerHTML = items.map((item, i) =>
+      '<option value="' + i + '"' + (i === current ? ' selected' : '') + '>' + esc(item) + '</option>'
     ).join('')
-    el.querySelectorAll('button').forEach((btn) => {
-      btn.addEventListener('click', () => onPick(Number(btn.dataset.i)))
-    })
+    select.value = String(current)
   }
 
   function renderIds() {
     idsEl.hidden = DATA.params.length === 0
     idsEl.innerHTML = DATA.params.map((d) =>
       '<label>' + esc(d.label)
-      + '<input type="text" data-key="' + esc(d.key) + '" value="' + esc(values[d.key])
+      + '<input type="text" data-key="' + esc(d.key) + '" value="' + esc(ids()[d.key] || '')
       + '" placeholder="—" spellcheck="false" /></label>'
     ).join('')
     idsEl.querySelectorAll('input').forEach((input) => {
       input.addEventListener('input', () => {
-        values[input.dataset.key] = input.value.trim()
+        ids()[input.dataset.key] = input.value.trim()
         renderLinks()
       })
     })
@@ -221,8 +359,8 @@
 
   function renderGroups() {
     const total = app().groups.reduce((n, g) => n + g.pages.length, 0)
-    let html = chip('all', 'Tous', total)
-    app().groups.forEach((g) => { html += chip(g.key, g.name, g.pages.length) })
+    let html = chip('all', t().all, total)
+    app().groups.forEach((g) => { html += chip(g.key, groupName(g), g.pages.length) })
     groupsEl.innerHTML = html
     groupsEl.querySelectorAll('.group-chip').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -239,7 +377,7 @@
   }
 
   function resolve(map, param) {
-    return values[(map || {})[param]] || ''
+    return ids()[(map || {})[param]] || ''
   }
 
   function routeHtml(path, map) {
@@ -257,42 +395,47 @@
     let html = ''
     shown.forEach((group) => {
       const rows = group.pages.filter((page) =>
-        !query || (page.p + ' ' + page.l).toLowerCase().includes(query)
+        !query || (pathOf(page) + ' ' + labelOf(page)).toLowerCase().includes(query)
       )
       if (!rows.length) return
-      if (selected === 'all') html += '<div class="group-head">' + esc(group.name) + '</div>'
+      if (selected === 'all') html += '<div class="group-head">' + esc(groupName(group)) + '</div>'
       rows.forEach((page) => {
-        const missing = (page.p.match(/:([A-Za-z]+)/g) || []).some((m) => !resolve(group.map, m.slice(1)))
-        const inner = routeHtml(page.p, group.map)
+        const path = pathOf(page)
+        const missing = (path.match(/:([A-Za-z]+)/g) || []).some((m) => !resolve(group.map, m.slice(1)))
+        const inner = routeHtml(path, group.map)
         const route = missing
           ? inner
-          : '<a href="' + base() + (page.p === '/' ? '/' : page.p.replace(/:([A-Za-z]+)\*?/g, (_, k) => encodeURIComponent(resolve(group.map, k))))
+          : '<a href="' + base() + (path === '/' ? '/' : path.replace(/:([A-Za-z]+)\*?/g, (_, k) => encodeURIComponent(resolve(group.map, k))))
             + '" target="_blank" rel="noopener">' + inner + '</a>'
         const badges = (page.badges || []).map((b) => '<span class="badge">' + esc(b) + '</span>').join('')
         html += '<div class="row"><span class="route">' + route + '</span><span class="label">'
-          + esc(page.l) + badges + '</span></div>'
+          + esc(labelOf(page)) + badges + '</span></div>'
       })
     })
-    linksEl.innerHTML = html || '<div class="empty">Aucune page ne correspond au filtre.</div>'
+    linksEl.innerHTML = html || '<div class="empty">' + esc(t().empty) + '</div>'
   }
+
+  appSelect.addEventListener('change', () => {
+    appIndex = Number(appSelect.value); selected = 'all'; renderAll()
+  })
+  envSelect.addEventListener('change', () => {
+    envIndex = Number(envSelect.value); renderAll()
+  })
 
   function renderAll() {
-    renderSwitch(appSwitch, DATA.apps.map((a) => a.name), appIndex, (i) => {
-      appIndex = i; selected = 'all'; renderAll()
-    })
-    renderSwitch(envSwitch, DATA.environments.map((e) => e.name), envIndex, (i) => {
-      envIndex = i; renderAll()
-    })
-    preview.textContent = 'Base des liens : ' + base() + '/…'
-    renderGroups(); renderLinks()
+    fillSelect(appField, appSelect, DATA.apps.map((a) => a.name), appIndex)
+    fillSelect(envField, envSelect, DATA.environments.map((e) => e.name), envIndex)
+    renderChrome()
+    preview.textContent = t().linkBase + base() + '/…'
+    renderIds(); renderGroups(); renderLinks()
   }
 
-  document.getElementById('search').addEventListener('input', (e) => {
+  searchEl.addEventListener('input', (e) => {
     query = e.target.value.trim().toLowerCase()
     renderLinks()
   })
 
-  renderIds(); renderAll()
+  renderAll()
 </script>
 </body>
 </html>

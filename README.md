@@ -18,6 +18,7 @@ pnpm add -D knossos
 ```sh
 knossos              # serve the map on http://localhost:5757
 knossos -p 8080      # custom port
+knossos --frozen     # serve the start-up scan, without re-scanning on reload
 knossos build        # write a static knossos.html snapshot
 knossos --help
 ```

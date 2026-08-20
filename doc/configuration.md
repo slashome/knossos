@@ -166,9 +166,34 @@ Keyed by the group key the scanner produced (for `nuxt`, the first route segment
 }
 ```
 
-`params` is what connects a route's `:id` to an input: without it, `/philosophers/:id`
-stays unclickable because knossos has no idea which identifier fills `id`. The mapping is
-per group, so `:id` can mean a philosopher in one group and a quote in another.
+`params` connects a route's `:id` to an input. **It is inferred when the group is named
+after its entity, so most groups need no entry at all**: the group key is singularised and
+camel-cased, then the segment name is appended.
+
+| Group | Route | Inferred | Requires `params` |
+| --- | --- | --- | --- |
+| `users` | `/users/:id` | `userId` | no |
+| `form-templates` | `/form-templates/:id` | `formTemplateId` | no |
+| `rankings` | `/rankings/:region` | `region` — a segment named like a declared identifier fills itself | no |
+| `print` | `/print/:reportId` | — nothing declares `printReportId` or `reportId` | **yes** |
+
+Only identifiers `params` actually declares are accepted, so a wrong guess resolves to
+nothing rather than to an identifier that does not exist. An explicit mapping always wins,
+and it is still needed when the segment carries no clue — or when one group holds two
+entities behind the same `:id`, since the mapping is per group:
+
+```jsonc
+"groups": {
+  "print": { "params": { "reportId": "adminReportId" } }
+}
+```
+
+A segment nothing fills would render as a dead link, so knossos says so on stderr, once
+per group and param rather than once per route:
+
+```
+knossos: app "Workspace": nothing fills ":reportId" in group "print" (e.g. "/print/:reportId") — add groups.print.params
+```
 
 ### `labels`
 

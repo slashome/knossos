@@ -250,10 +250,11 @@
   titleEl.textContent = DATA.title
   document.title = DATA.title
 
-  // serve re-scans on every request; build freezes the map into the file.
-  const isBuild = DATA.mode === 'build'
+  // serve re-scans on every request; frozen and build are both snapshots, so
+  // they share the tag colour. The tag names the CLI verbatim, hence untranslated.
+  const MODE_TAG = { serve: 'SERVE', frozen: 'SERVE (FROZEN)', build: 'BUILD' }
   const modeTag = document.getElementById('mode-tag')
-  if (isBuild) modeTag.classList.add('build')
+  if (DATA.mode !== 'serve') modeTag.classList.add('build')
 
   // Dark unless the reader opted into light, remembered across visits and files.
   let theme = 'dark'
@@ -293,8 +294,8 @@
     document.getElementById('env-label').textContent = s.envAria
     searchEl.placeholder = s.searchPlaceholder
     searchEl.setAttribute('aria-label', s.searchAria)
-    modeTag.textContent = s.mode + (isBuild ? 'BUILD' : 'SERVE')
-    document.getElementById('mode-note').innerHTML = isBuild ? s.buildNote : s.serveNote
+    modeTag.textContent = s.mode + MODE_TAG[DATA.mode]
+    document.getElementById('mode-note').innerHTML = s[DATA.mode + 'Note']
   }
 
   // Mirrors defaultLabel/defaultGroupName in src/scan.js: labels knossos derives

@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { loadConfig } from '../src/config.js'
 import { scan, scanApp } from '../src/scan.js'
 import { render } from '../src/render.js'
-import { parseArgs } from '../src/cli.js'
+import { parseArgs, serve } from '../src/cli.js'
 import { fileToRoute } from '../src/scanners/nuxt.js'
 
 // Each test builds a throwaway project: a config file plus whatever pages or
@@ -266,6 +266,76 @@ test('an unknown framework lists the supported ones', async () => {
     () => scanApp({ name: 'A', framework: 'svelte' }, '/tmp'),
     /unknown framework "svelte" \(supported: nuxt, manifest, module\)/,
   )
+})
+
+// Boots a real server on an ephemeral port and returns a reader for its page.
+// The CLI logs on start-up and warns about stale labels; both are muffled so the
+// test output stays readable.
+async function served(dir, { frozen }) {
+  const log = console.log
+  const warn = console.warn
+  console.log = console.warn = () => {}
+  let server
+  try {
+    server = await serve({ config: join(dir, 'knossos.config.json'), port: 0, frozen })
+    // listen() is asynchronous, and its callback is where the CLI logs the URL.
+    await new Promise((resolve) => server.once('listening', resolve))
+  } finally {
+    console.log = log
+    console.warn = warn
+  }
+  const { port } = server.address()
+  const read = async () => (await fetch(`http://localhost:${port}/`)).text()
+  return { read, close: () => new Promise((resolve) => server.close(resolve)) }
+}
+
+const routeLine = (html) =>
+  html.split('\n').find((l) => l.trim().startsWith('const DATA = ')).trim()
+
+test('a frozen serve answers every reload with the start-up scan', async () => {
+  const dir = await project({
+    'knossos.config.json': {
+      environments: ENV,
+      apps: [{ name: 'A', framework: 'manifest', manifest: 'routes.json' }],
+    },
+    'routes.json': { routes: [{ route: '/first' }] },
+  })
+  const { read, close } = await served(dir, { frozen: true })
+  try {
+    const before = await read()
+    await writeFile(join(dir, 'routes.json'), JSON.stringify({ routes: [{ route: '/second' }] }))
+    const after = await read()
+    assert.equal(routeLine(before), routeLine(after))
+    assert.match(before, /"\/first"/)
+    assert.doesNotMatch(after, /"\/second"/)
+    // The page says so, so a stale map cannot be mistaken for a live one.
+    assert.match(before, /"mode":"frozen"/)
+  } finally {
+    await close()
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+test('a live serve re-scans on every reload', async () => {
+  const dir = await project({
+    'knossos.config.json': {
+      environments: ENV,
+      apps: [{ name: 'A', framework: 'manifest', manifest: 'routes.json' }],
+    },
+    'routes.json': { routes: [{ route: '/first' }] },
+  })
+  const { read, close } = await served(dir, { frozen: false })
+  try {
+    const before = await read()
+    await writeFile(join(dir, 'routes.json'), JSON.stringify({ routes: [{ route: '/second' }] }))
+    const after = await read()
+    assert.match(before, /"\/first"/)
+    assert.match(after, /"\/second"/)
+    assert.match(after, /"mode":"serve"/)
+  } finally {
+    await close()
+    await rm(dir, { recursive: true, force: true })
+  }
 })
 
 test('parseArgs rejects malformed invocations', () => {

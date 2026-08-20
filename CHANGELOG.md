@@ -18,7 +18,10 @@
 - **Mode tag** — the page states whether it is served live or a frozen `build` snapshot.
 - **Favicon** — a labyrinth mark, inlined in the page as a data URI so the report stays
   one standalone file.
-- **Tests** — `npm test`, 17 cases on `node --test`, no dependencies.
+- **`serve --frozen`** — serves the start-up scan and stops re-scanning: reloads are
+  identical, the scanners run once instead of per request, and the printed diagnostics
+  describe exactly the map being served. The footer tag names the mode.
+- **Tests** — `npm test`, 19 cases on `node --test`, no dependencies.
 - **`doc/`** — CLI, configuration, scanners and a walkthrough of the runnable `example/`.
 
 ### Fixed

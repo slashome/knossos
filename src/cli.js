@@ -9,6 +9,7 @@ const HELP = `knossos — a thread through your frontend routing labyrinth
 
 Usage:
   knossos [serve]          Serve the route map (re-scans on every reload)
+  knossos serve --frozen   Serve the start-up scan, unchanged on every reload
   knossos build            Write a static HTML snapshot
   knossos --help           Show this help
   knossos --version        Show the version
@@ -17,10 +18,17 @@ Options:
   -c, --config <path>     Config file (default: ./${DEFAULT_CONFIG_FILE})
   -p, --port <port>       Port for serve mode (default: 5757)
   -o, --out <path>        Output file for build mode (default: ./knossos.html)
+      --frozen            Scan once at start-up instead of on every request (serve mode)
 `
 
 export function parseArgs(argv) {
-  const options = { command: 'serve', config: DEFAULT_CONFIG_FILE, port: 5757, out: 'knossos.html' }
+  const options = {
+    command: 'serve',
+    config: DEFAULT_CONFIG_FILE,
+    port: 5757,
+    out: 'knossos.html',
+    frozen: false,
+  }
   // A flag whose value is missing reads the next flag as its value, or nothing
   // at all — both fail far from the cause, so they are caught here.
   const value = (flag, i) => {
@@ -35,6 +43,7 @@ export function parseArgs(argv) {
     if (arg === 'serve' || arg === 'build') options.command = arg
     else if (arg === '--help' || arg === '-h') options.command = 'help'
     else if (arg === '--version' || arg === '-v') options.command = 'version'
+    else if (arg === '--frozen') options.frozen = true
     else if (arg === '--config' || arg === '-c') options.config = value(arg, i++)
     else if (arg === '--out' || arg === '-o') options.out = value(arg, i++)
     else if (arg === '--port' || arg === '-p') {
@@ -88,12 +97,16 @@ function warnStaleLabels(data) {
   }
 }
 
-async function serve(options) {
+export async function serve(options) {
   // fail fast on config errors before listening, and report stale labels once
-  warnStaleLabels((await buildPage(options.config, 'serve')).data)
+  const first = await buildPage(options.config, options.frozen ? 'frozen' : 'serve')
+  warnStaleLabels(first.data)
   const server = createServer(async (request, response) => {
     try {
-      const { html } = await buildPage(options.config, 'serve')
+      // Frozen answers every request with the start-up scan: the map stays
+      // identical across reloads, the scanners run once rather than per hit,
+      // and the warnings above describe exactly what the page shows.
+      const { html } = options.frozen ? first : await buildPage(options.config, 'serve')
       response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
       response.end(html)
     } catch (error) {
@@ -114,8 +127,11 @@ async function serve(options) {
     process.exit(1)
   })
   server.listen(options.port, () => {
-    console.log(`knossos: http://localhost:${options.port} (config: ${options.config})`)
+    const frozen = options.frozen ? ', frozen' : ''
+    const { port } = server.address()
+    console.log(`knossos: http://localhost:${port} (config: ${options.config}${frozen})`)
   })
+  return server
 }
 
 async function build(options) {

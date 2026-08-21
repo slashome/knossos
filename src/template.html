@@ -232,7 +232,36 @@
   function uiCode() { return DATA.ui[langCode] ? langCode : DATA.uiLanguage }
   // One set of identifiers per environment, seeded with its resolved defaults:
   // switching environment brings back that environment's ids, edits included.
-  const values = DATA.environments.map((e) => Object.assign({}, e.params))
+  // What the reader typed outlives the reload, like the theme — retyping every
+  // id on every visit was the difference between a map and a form. Stored per
+  // environment name, so renaming one only forgets that one, and only ids the
+  // config still declares are restored, so a removed param leaves no ghost.
+  const STORE = 'knossos-ids'
+  const stored = (() => {
+    try { return JSON.parse(localStorage.getItem(STORE) || '{}') } catch { return {} }
+  })()
+  const values = DATA.environments.map((e) => {
+    const kept = stored[e.name] || {}
+    const own = Object.assign({}, e.params)
+    for (const key of Object.keys(own)) {
+      if (typeof kept[key] === 'string' && kept[key]) own[key] = kept[key]
+    }
+    return own
+  })
+
+  function remember() {
+    const all = {}
+    DATA.environments.forEach((e, i) => {
+      // Only what differs from the config's defaults, so the store stays small
+      // and a changed default is picked up rather than masked forever.
+      const diff = {}
+      for (const [key, value] of Object.entries(values[i])) {
+        if (value && value !== e.params[key]) diff[key] = value
+      }
+      if (Object.keys(diff).length) all[e.name] = diff
+    })
+    try { localStorage.setItem(STORE, JSON.stringify(all)) } catch { /* storage blocked */ }
+  }
 
   const titleEl = document.getElementById('title')
   const appField = document.getElementById('app-field')
@@ -353,6 +382,7 @@
     idsEl.querySelectorAll('input').forEach((input) => {
       input.addEventListener('input', () => {
         ids()[input.dataset.key] = input.value.trim()
+        remember()
         renderLinks()
       })
     })

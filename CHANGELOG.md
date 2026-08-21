@@ -15,6 +15,9 @@
 - **Diagnostics** — config labels that match no route or that the code supersedes, routes
   claimed by two pages, and missing translations are reported once per run.
 - **Dark theme by default**, light on demand, remembered in `localStorage`.
+- **Identifiers are remembered** — what you type in the id fields survives a reload, per
+  environment, like the theme. Only values that differ from the config's defaults are
+  stored, so changing a default still takes effect.
 - **Mode tag** — the page states whether it is served live or a frozen `build` snapshot.
 - **Favicon** — a labyrinth mark, inlined in the page as a data URI so the report stays
   one standalone file.
